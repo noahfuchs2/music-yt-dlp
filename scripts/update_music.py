@@ -7,6 +7,16 @@ from dropbox.exceptions import ApiError
 from dropbox.files import WriteMode
 from dotenv import load_dotenv
 from yt_dlp.networking.impersonate import ImpersonateTarget
+import socket
+
+# --- 1. HARTER IPV4 PATCH (Füg das direkt nach den Imports ein) ---
+# Das zwingt Python dazu, IPv6 komplett zu ignorieren. 
+# Viel effektiver als die yt-dlp Option.
+orig_getaddrinfo = socket.getaddrinfo
+def getaddrinfo_ipv4_only(*args, **kwargs):
+    responses = orig_getaddrinfo(*args, **kwargs)
+    return [r for r in responses if r[0] == socket.AF_INET]
+socket.getaddrinfo = getaddrinfo_ipv4_only
 
 # --- KONFIGURATION ---
 load_dotenv()
@@ -64,14 +74,27 @@ def download_video_data(video_url, output_path):
     """Lädt Audio und Thumbnail herunter (mit Error Logging)."""
     print(f"   > Starte yt-dlp für: {video_url}")
     
+    # Pfad zur cookie datei relativ zum Skript
+    cookie_path = os.path.join(os.path.dirname(__file__), 'cookies.txt')
+    
     ydl_opts = {
         'format': 'bestaudio/best',
         'outtmpl': f'{output_path}/%(title)s [%(id)s].%(ext)s',
         
-        # Impersonate bleibt drin (Wichtig!)
-        'impersonate': ImpersonateTarget(client='chrome'),
+        # --- STRATEGIEWECHSEL ---
+        # 1. Wir nutzen den Android Client (oft weniger streng)
+        'extractor_args': {
+            'youtube': {
+                'player_client': ['android', 'web'], # Versuche Android zuerst, dann Web
+                'player_skip': ['webpage', 'configs', 'js'], # Beschleunigen & weniger Fingerprinting
+            }
+        },
         
-        'source_address': '0.0.0.0',
+        # 2. Cookies nutzen (Pfad muss stimmen!)
+        'cookiefile': cookie_path,
+        
+        # 3. Impersonate lassen wir diesmal WEG (kann mit Cookies kollidieren)
+        # 'impersonate': ImpersonateTarget(client='chrome'), <-- AUSKOMMENTIERT
         
         'postprocessors': [{
             'key': 'FFmpegExtractAudio',
@@ -83,6 +106,7 @@ def download_video_data(video_url, output_path):
         'verbose': True,
         'no_warnings': False
     }
+
 
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         info = ydl.extract_info(video_url, download=True)
