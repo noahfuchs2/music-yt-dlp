@@ -4,10 +4,16 @@ import dropbox
 import yt_dlp
 from dropbox.exceptions import ApiError
 from dropbox.files import WriteMode
+from dotenv import load_dotenv
 
-# --- KONFIGURATION ---
-# Hier Ihren Dropbox Access Token einfügen
-DROPBOX_ACCESS_TOKEN = 'IHR_DROPBOX_ACCESS_TOKEN_HIER'
+# Lädt Variablen aus .env (sucht automatisch im Root)
+load_dotenv()
+
+DROPBOX_ACCESS_TOKEN = os.getenv('DROPBOX_TOKEN')
+
+if not DROPBOX_ACCESS_TOKEN:
+    print("Fehler: Kein DROPBOX_TOKEN in der .env Datei gefunden!")
+    exit()
 
 # Pfad in der Dropbox (muss existieren oder wird erstellt)
 DROPBOX_FOLDER = '/songs'
@@ -226,7 +232,7 @@ def main():
         
     print(f"Lokal gespeichert unter: {local_path}")
     print("Starte jetzt die Vite App neu (oder warte auf HMR), um die neuen Songs zu sehen!")
-    
+
     print("Fertig! songs.json wurde aktualisiert.")
 
     # Aufräumen
