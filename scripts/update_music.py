@@ -6,6 +6,7 @@ import traceback
 from dropbox.exceptions import ApiError
 from dropbox.files import WriteMode
 from dotenv import load_dotenv
+from yt_dlp.networking.impersonate import ImpersonateTarget
 
 # --- KONFIGURATION ---
 load_dotenv()
@@ -66,17 +67,20 @@ def download_video_data(video_url, output_path):
     ydl_opts = {
         'format': 'bestaudio/best',
         'outtmpl': f'{output_path}/%(title)s [%(id)s].%(ext)s',
-        'impersonate': 'chrome', 
+        
+        # Impersonate bleibt drin (Wichtig!)
+        'impersonate': ImpersonateTarget(client='chrome'),
+        
         'source_address': '0.0.0.0',
-        # 'cookiefile': 'scripts/cookies.txt', # Einkommentieren falls nötig!
+        
         'postprocessors': [{
             'key': 'FFmpegExtractAudio',
             'preferredcodec': 'mp3',
             'preferredquality': '192',
         }],
         'writethumbnail': True,
-        'quiet': False,     # Wir wollen Output sehen
-        'verbose': True,    # Zeigt interne yt-dlp Schritte
+        'quiet': False,
+        'verbose': True,
         'no_warnings': False
     }
 
