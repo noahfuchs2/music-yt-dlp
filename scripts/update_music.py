@@ -212,6 +212,20 @@ def main():
         f"{DROPBOX_FOLDER}/{JSON_FILENAME}", 
         mode=WriteMode('overwrite')
     )
+    print("Dropbox Update erfolgreich.")
+
+    # --- NEU: AUCH LOKAL FÜR DIE APP SPEICHERN ---
+    # Wir gehen einen Ordner hoch (..) und dann nach src/data
+    local_path = os.path.join(os.path.dirname(__file__), '..', 'src', 'data', 'songs.json')
+    
+    # Sicherstellen, dass der Ordner existiert
+    os.makedirs(os.path.dirname(local_path), exist_ok=True)
+    
+    with open(local_path, 'w', encoding='utf-8') as f:
+        json.dump(final_json_data, f, indent=2)
+        
+    print(f"Lokal gespeichert unter: {local_path}")
+    print("Starte jetzt die Vite App neu (oder warte auf HMR), um die neuen Songs zu sehen!")
     
     print("Fertig! songs.json wurde aktualisiert.")
 
