@@ -80,16 +80,25 @@ def get_shared_link(dbx, file_path):
 def download_video_data(video_url, output_path):
     """Lädt Audio und Thumbnail herunter."""
     
-    # Optionen für yt-dlp
+    # Optionen für yt-dlp (MIT FIX FÜR 403 ERROR)
     ydl_opts = {
         'format': 'bestaudio/best',
-        'outtmpl': f'{output_path}/%(title)s [%(id)s].%(ext)s', # Dateiname inkl. ID zur Identifikation
+        'outtmpl': f'{output_path}/%(title)s [%(id)s].%(ext)s',
+        
+        # --- FIX START: Umgehung der YouTube-Blockade ---
+        # 1. Wir tarnen uns als Chrome Browser (benötigt pip install curl_cffi)
+        'impersonate': 'chrome', 
+        
+        # 2. Erzwinge IPv4 (hilft oft gegen IP-Blockaden)
+        'source_address': '0.0.0.0', 
+        # --- FIX ENDE ---
+
         'postprocessors': [{
             'key': 'FFmpegExtractAudio',
             'preferredcodec': 'mp3',
             'preferredquality': '192',
         }],
-        'writethumbnail': True, # Thumbnail laden
+        'writethumbnail': True,
         'quiet': True,
         'no_warnings': True
     }
