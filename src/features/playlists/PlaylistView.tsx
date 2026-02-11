@@ -60,7 +60,7 @@ export function PlaylistView({ playlistId }: PlaylistViewProps) {
             {/* Songs */}
             <div className="px-6 space-y-1">
                 {playlist.songs.map((song, i) => (
-                    <SongItem key={`${song.title}-${i}`} song={song} index={i} playlist={playlist.songs} />
+                    <SongItem key={`${song.title}-${i}`} song={song} index={i} playlist={playlist.songs} playlistId={playlist.id} />
                 ))}
                 {playlist.songs.length === 0 && (
                     <div className="text-center py-10 text-muted-foreground">

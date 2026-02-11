@@ -1,6 +1,6 @@
 import { type Song } from "@/lib/songs";
 import { Button } from "@/components/ui/button";
-import { Play, MoreHorizontal, Plus } from "lucide-react";
+import { Play, MoreHorizontal, Plus, Trash2 } from "lucide-react";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -17,18 +17,19 @@ interface SongItemProps {
     song: Song;
     index: number;
     playlist: Song[]; // The list this song belongs to, for context
+    playlistId?: string; // Optional, if we are in a playlist context
 }
 
-export function SongItem({ song, index, playlist }: SongItemProps) {
+export function SongItem({ song, index, playlist, playlistId }: SongItemProps) {
     const { playSong, currentSong, isPlaying } = usePlayer();
-    const { playlists, addToPlaylist } = usePlaylists();
+    const { playlists, addToPlaylist, removeFromPlaylist } = usePlaylists();
 
     const isCurrent = currentSong?.title === song.title;
 
     return (
         <div
             className={cn(
-                "group flex items-center gap-3 p-2 rounded-md hover:bg-muted/50 transition-colors cursor-pointer",
+                "group flex items-center gap-3 p-2 rounded-md hover:bg-muted/50 transition-colors cursor-pointer w-full max-w-full",
                 isCurrent && "bg-muted/30"
             )}
             onClick={() => playSong(index, playlist)}
@@ -91,6 +92,17 @@ export function SongItem({ song, index, playlist }: SongItemProps) {
                                 <Plus className="mr-2 h-4 w-4" /> {pl.name}
                             </DropdownMenuItem>
                         ))}
+                        {playlistId && (
+                            <>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                    className="text-destructive focus:text-destructive"
+                                    onClick={() => removeFromPlaylist(playlistId, index)}
+                                >
+                                    <Trash2 className="mr-2 h-4 w-4" /> Remove from Playlist
+                                </DropdownMenuItem>
+                            </>
+                        )}
                     </DropdownMenuContent>
                 </DropdownMenu>
             </div>

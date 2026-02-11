@@ -45,5 +45,18 @@ export function usePlaylists() {
     )
   }
 
-  return { playlists, createPlaylist, addToPlaylist, deletePlaylist, renamePlaylist }
+  const removeFromPlaylist = (playlistId: string, songIndex: number) => {
+    setPlaylists((prev) =>
+      prev.map((pl) => {
+        if (pl.id === playlistId) {
+          const newSongs = [...pl.songs]
+          newSongs.splice(songIndex, 1)
+          return { ...pl, songs: newSongs }
+        }
+        return pl
+      })
+    )
+  }
+
+  return { playlists, createPlaylist, addToPlaylist, deletePlaylist, renamePlaylist, removeFromPlaylist }
 }
