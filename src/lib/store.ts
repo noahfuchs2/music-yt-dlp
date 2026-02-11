@@ -35,5 +35,15 @@ export function usePlaylists() {
     )
   }
 
-  return { playlists, createPlaylist, addToPlaylist }
+  const deletePlaylist = (id: string) => {
+    setPlaylists((prev) => prev.filter((pl) => pl.id !== id))
+  }
+
+  const renamePlaylist = (id: string, name: string) => {
+    setPlaylists((prev) =>
+      prev.map((pl) => (pl.id === id ? { ...pl, name } : pl))
+    )
+  }
+
+  return { playlists, createPlaylist, addToPlaylist, deletePlaylist, renamePlaylist }
 }

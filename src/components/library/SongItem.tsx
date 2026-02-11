@@ -1,0 +1,99 @@
+import { type Song } from "@/lib/songs";
+import { Button } from "@/components/ui/button";
+import { Play, MoreHorizontal, Plus } from "lucide-react";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+    DropdownMenuSeparator,
+    DropdownMenuLabel,
+} from "@/components/ui/dropdown-menu";
+import { usePlaylists } from "@/lib/store";
+import { usePlayer } from "@/context/PlayerContext";
+import { cn } from "@/lib/utils";
+
+interface SongItemProps {
+    song: Song;
+    index: number;
+    playlist: Song[]; // The list this song belongs to, for context
+}
+
+export function SongItem({ song, index, playlist }: SongItemProps) {
+    const { playSong, currentSong, isPlaying } = usePlayer();
+    const { playlists, addToPlaylist } = usePlaylists();
+
+    const isCurrent = currentSong?.title === song.title;
+
+    return (
+        <div
+            className={cn(
+                "group flex items-center gap-3 p-2 rounded-md hover:bg-muted/50 transition-colors cursor-pointer",
+                isCurrent && "bg-muted/30"
+            )}
+            onClick={() => playSong(index, playlist)}
+        >
+            <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-md">
+                <img
+                    src={song.thumbnailUrl}
+                    alt={song.title}
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                />
+                <div className={cn("absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity", isCurrent && "opacity-100")}>
+                    {isCurrent && isPlaying ? (
+                        <div className="flex gap-0.5 items-end h-3">
+                            <div className="w-1 bg-white animate-[music-bar_0.5s_ease-in-out_infinite]" style={{ animationDelay: '0ms' }} />
+                            <div className="w-1 bg-white animate-[music-bar_0.5s_ease-in-out_infinite]" style={{ animationDelay: '100ms' }} />
+                            <div className="w-1 bg-white animate-[music-bar_0.5s_ease-in-out_infinite]" style={{ animationDelay: '200ms' }} />
+                        </div>
+                    ) : (
+                        <Play className="text-white h-5 w-5 fill-current" />
+                    )}
+                </div>
+            </div>
+
+            <div className="flex-1 min-w-0">
+                <h4 className={cn("font-medium truncate", isCurrent ? "text-primary" : "text-foreground")}>
+                    {song.title}
+                </h4>
+                <p className="text-xs text-muted-foreground truncate">
+                    Unknown Artist
+                </p>
+            </div>
+
+            <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-muted-foreground hover:text-foreground opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                            <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Options</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={() => playSong(index, playlist)}>
+                            <Play className="mr-2 h-4 w-4" /> Play
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+                            Add to Playlist
+                        </DropdownMenuLabel>
+                        {playlists.length === 0 && (
+                            <DropdownMenuItem disabled>No Playlists</DropdownMenuItem>
+                        )}
+                        {playlists.map(pl => (
+                            <DropdownMenuItem key={pl.id} onClick={() => addToPlaylist(pl.id, song)}>
+                                <Plus className="mr-2 h-4 w-4" /> {pl.name}
+                            </DropdownMenuItem>
+                        ))}
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div>
+        </div>
+    );
+}
