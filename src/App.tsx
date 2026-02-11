@@ -5,6 +5,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { LibraryView } from "@/components/library/LibraryView";
 import { QueueView } from "@/components/library/QueueView";
 import { PlaylistView } from "@/features/playlists/PlaylistView";
+import { AllPlaylistsView } from "@/features/playlists/AllPlaylistsView";
 
 export default function App() {
   // Navigation State
@@ -24,6 +25,9 @@ export default function App() {
     }
     if (currentView === "queue") {
       return <QueueView />;
+    }
+    if (currentView === "playlists") {
+      return <AllPlaylistsView onNavigate={setCurrentView} />;
     }
     return <LibraryView songs={allSongs} />;
   };

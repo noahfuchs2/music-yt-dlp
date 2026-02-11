@@ -1,4 +1,4 @@
-import { Home, Library, Search } from "lucide-react";
+import { Library, ListMusic } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -23,20 +23,20 @@ export function MobileNav({ currentView, onNavigate, className }: MobileNavProps
             <Button
                 variant="ghost"
                 size="icon"
-                className="flex flex-col items-center gap-1 h-auto py-2"
-                disabled
+                className={cn("flex flex-col items-center gap-1 h-auto py-2", currentView === 'playlists' && "text-primary")}
+                onClick={() => onNavigate('playlists')}
             >
-                <Search className="h-5 w-5" />
-                <span className="text-[10px] font-medium">Search</span>
+                <ListMusic className="h-5 w-5" />
+                <span className="text-[10px] font-medium">Playlists</span>
             </Button>
             <Button
                 variant="ghost"
                 size="icon"
-                className="flex flex-col items-center gap-1 h-auto py-2"
-                disabled
+                className={cn("flex flex-col items-center gap-1 h-auto py-2", currentView === 'queue' && "text-primary")}
+                onClick={() => onNavigate('queue')}
             >
-                <Home className="h-5 w-5" />
-                <span className="text-[10px] font-medium">Home</span>
+                <ListMusic className="h-5 w-5 rotate-180" />{/* Reusing ListMusic but maybe distinct icon */}
+                <span className="text-[10px] font-medium">Up Next</span>
             </Button>
         </div>
     );

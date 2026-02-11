@@ -5,10 +5,8 @@ import { usePlaylists } from "@/lib/store";
 import {
     Library,
     ListMusic,
-    Mic2,
     Music2,
     Plus,
-    Disc,
     MoreHorizontal,
 } from "lucide-react";
 import { useState } from "react";
@@ -73,28 +71,46 @@ export function Sidebar({ currentView, onNavigate, className }: SidebarProps) {
                             <ListMusic className="mr-2 h-4 w-4" />
                             Up Next
                         </Button>
-                        <Button
-                            variant="ghost"
-                            className="w-full justify-start"
-                            disabled
-                        >
-                            <Mic2 className="mr-2 h-4 w-4" />
-                            Künstler (Bald)
-                        </Button>
-                        <Button
-                            variant="ghost"
-                            className="w-full justify-start"
-                            disabled
-                        >
-                            <Disc className="mr-2 h-4 w-4" />
-                            Alben (Bald)
-                        </Button>
                     </div>
                 </div>
                 <div className="py-2">
-                    <h2 className="relative px-6 text-lg font-semibold tracking-tight">
-                        Playlists
-                    </h2>
+                    <div className="flex items-center justify-between px-6 mb-2">
+                        <h2 className="text-lg font-semibold tracking-tight">
+                            Playlists
+                        </h2>
+                        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                            <DialogTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-5 w-5 hover:bg-transparent">
+                                    <Plus className="h-4 w-4" />
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Create Playlist</DialogTitle>
+                                </DialogHeader>
+                                <div className="grid gap-4 py-4">
+                                    <div className="grid items-center gap-4">
+                                        <Label htmlFor="name" className="text-left">
+                                            Name
+                                        </Label>
+                                        <Input
+                                            id="name"
+                                            value={newPlaylistName}
+                                            onChange={(e) => setNewPlaylistName(e.target.value)}
+                                            placeholder="My Awesome Playlist"
+                                            onKeyDown={(e) =>
+                                                e.key === "Enter" && handleCreatePlaylist()
+                                            }
+                                        />
+                                    </div>
+                                </div>
+                                <DialogFooter>
+                                    <Button onClick={handleCreatePlaylist}>Create</Button>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
+                    </div>
+
                     <ScrollArea className="h-[300px] px-2 py-2">
                         <div className="space-y-1 p-2">
                             {playlists.map((pl) => (
@@ -138,42 +154,9 @@ export function Sidebar({ currentView, onNavigate, className }: SidebarProps) {
                             ))}
                         </div>
                     </ScrollArea>
-                    <div className="px-6 mt-4">
-                        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                            <DialogTrigger asChild>
-                                <Button variant="outline" className="w-full justify-start">
-                                    <Plus className="mr-2 h-4 w-4" />
-                                    Neue Playlist
-                                </Button>
-                            </DialogTrigger>
-                            <DialogContent>
-                                <DialogHeader>
-                                    <DialogTitle>Playlist erstellen</DialogTitle>
-                                </DialogHeader>
-                                <div className="grid gap-4 py-4">
-                                    <div className="grid items-center gap-4">
-                                        <Label htmlFor="name" className="text-left">
-                                            Name
-                                        </Label>
-                                        <Input
-                                            id="name"
-                                            value={newPlaylistName}
-                                            onChange={(e) => setNewPlaylistName(e.target.value)}
-                                            placeholder="Meine Hits 2026"
-                                            onKeyDown={(e) =>
-                                                e.key === "Enter" && handleCreatePlaylist()
-                                            }
-                                        />
-                                    </div>
-                                </div>
-                                <DialogFooter>
-                                    <Button onClick={handleCreatePlaylist}>Erstellen</Button>
-                                </DialogFooter>
-                            </DialogContent>
-                        </Dialog>
-                    </div>
                 </div>
             </div>
         </div>
     );
 }
+
