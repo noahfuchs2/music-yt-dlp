@@ -19,9 +19,18 @@ export function useSelection<T>(items: T[], itemIdKey: keyof T | ((item: T) => s
             } else {
                 next.add(id);
             }
+            return next;
+        });
+    }, []);
 
-            // If we deselect the last item, should we exit selection mode?
-            // Apple Mail doesn't automatically exit, so we keep it.
+    const set = useCallback((id: string, isSelected: boolean) => {
+        setSelectedIds(prev => {
+            const next = new Set(prev);
+            if (isSelected) {
+                next.add(id);
+            } else {
+                next.delete(id);
+            }
             return next;
         });
     }, []);
@@ -74,6 +83,7 @@ export function useSelection<T>(items: T[], itemIdKey: keyof T | ((item: T) => s
         clearSelection,
         selectRange,
         setSelection, // Expose direct setter if needed
+        set,
         count: selectedIds.size
     };
 }

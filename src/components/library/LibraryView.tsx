@@ -1,9 +1,10 @@
-import { useMemo, useState, useRef, useEffect } from "react";
+import { useMemo, useState } from "react";
 import { SongItem } from "./SongItem";
 import { Input } from "@/components/ui/input";
 import { Search, ListChecks } from "lucide-react";
 import { type Song } from "@/lib/songs";
 import { useSelection } from "@/hooks/use-selection";
+import { useSwipeSelect } from "@/hooks/use-swipe-select";
 import { Button } from "@/components/ui/button";
 import { SelectionBar } from "./SelectionBar";
 import { usePlaylists } from "@/lib/store";
@@ -29,7 +30,8 @@ export function LibraryView({ songs }: LibraryViewProps) {
         toggle,
         toggleSelectionMode,
         clearSelection,
-        count
+        count,
+        set
     } = useSelection(songs, (song) => song.songUrl);
 
     // Filtered songs
@@ -39,61 +41,10 @@ export function LibraryView({ songs }: LibraryViewProps) {
     }, [songs, search]);
 
     // Swipe selection Logic
-    const lastTouchedIdRef = useRef<string | null>(null);
-    const isDraggingRef = useRef(false);
-    const initialSelectedStateRef = useRef(false);
-
-    // Prevent scroll when touching the selection area
-    useEffect(() => {
-        if (!isSelectionMode) return;
-
-        const handleTouchMove = (e: TouchEvent) => {
-            if (isDraggingRef.current) {
-                e.preventDefault(); // Prevent scrolling while selecting
-            }
-        };
-
-        document.addEventListener('touchmove', handleTouchMove, { passive: false });
-        return () => document.removeEventListener('touchmove', handleTouchMove);
-    }, [isSelectionMode]);
-
-    const handleTouchStart = (songId: string, isSelected: boolean) => {
-        if (!isSelectionMode) return;
-        isDraggingRef.current = true;
-        lastTouchedIdRef.current = songId;
-        initialSelectedStateRef.current = !isSelected;
-        toggle(songId);
-    };
-
-    const handleTouchMove = (e: React.TouchEvent) => {
-        if (!isSelectionMode || !isDraggingRef.current) return;
-
-        const touch = e.touches[0];
-        const element = document.elementFromPoint(touch.clientX, touch.clientY);
-        const songRow = element?.closest('[data-song-url]');
-
-        if (songRow) {
-            const songId = songRow.getAttribute('data-song-url');
-            if (songId && songId !== lastTouchedIdRef.current) {
-                lastTouchedIdRef.current = songId;
-                // Apply the same state as the initial touch (select or deselect)
-                // We use a specific function to set selection state based on initial intent
-                // But for now toggle is simple. However, if we drag over already selected items while selecting, they should stay selected.
-                // Improve useSelection to support set(id, state) or use selectRange with smarter logic.
-                // For now, let's just toggle. But proper Apple Mail style is "drag to select/deselect based on first action".
-
-                // Let's rely on useSelection's toggle first, but ideally we should force the state.
-                // I'll update useSelection later to support `set(id, boolean)`.
-                // For this iteration, I'll just call toggle.
-                toggle(songId);
-            }
-        }
-    };
-
-    const handleTouchEnd = () => {
-        isDraggingRef.current = false;
-        lastTouchedIdRef.current = null;
-    };
+    const { handleTouchStart, handleTouchMove, handleTouchEnd } = useSwipeSelect({
+        isSelectionMode,
+        onSet: set
+    });
 
     // Batch Action Handlers
     const [showPlaylistDialog, setShowPlaylistDialog] = useState(false);

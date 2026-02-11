@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Play, Shuffle, ListChecks } from "lucide-react";
 import { usePlayer } from "@/context/PlayerContext";
 import { useSelection } from "@/hooks/use-selection";
-import { useRef, useEffect, useState } from "react";
+import { useSwipeSelect } from "@/hooks/use-swipe-select";
+import { useState } from "react";
 import { SelectionBar } from "@/components/library/SelectionBar";
 import {
     Dialog,
@@ -34,55 +35,15 @@ export function PlaylistView({ playlistId }: PlaylistViewProps) {
         toggle,
         toggleSelectionMode,
         clearSelection,
-        count
+        count,
+        set
     } = useSelection(playlist.songs, (song) => song.songUrl);
 
     // Swipe selection Logic
-    const lastTouchedIdRef = useRef<string | null>(null);
-    const isDraggingRef = useRef(false);
-
-    // Prevent scroll when touching the selection area
-    useEffect(() => {
-        if (!isSelectionMode) return;
-
-        const handleTouchMove = (e: TouchEvent) => {
-            if (isDraggingRef.current) {
-                e.preventDefault();
-            }
-        };
-
-        document.addEventListener('touchmove', handleTouchMove, { passive: false });
-        return () => document.removeEventListener('touchmove', handleTouchMove);
-    }, [isSelectionMode]);
-
-    const handleTouchStart = (songId: string) => {
-        if (!isSelectionMode) return;
-        isDraggingRef.current = true;
-        lastTouchedIdRef.current = songId;
-        toggle(songId);
-    };
-
-    const handleTouchMove = (e: React.TouchEvent) => {
-        if (!isSelectionMode || !isDraggingRef.current) return;
-
-        const touch = e.touches[0];
-        const element = document.elementFromPoint(touch.clientX, touch.clientY);
-        const songRow = element?.closest('[data-song-url]');
-
-        if (songRow) {
-            const songId = songRow.getAttribute('data-song-url');
-            if (songId && songId !== lastTouchedIdRef.current) {
-                lastTouchedIdRef.current = songId;
-                toggle(songId);
-            }
-        }
-    };
-
-    const handleTouchEnd = () => {
-        isDraggingRef.current = false;
-        lastTouchedIdRef.current = null;
-    };
-
+    const { handleTouchStart, handleTouchMove, handleTouchEnd } = useSwipeSelect({
+        isSelectionMode,
+        onSet: set
+    });
 
     const handlePlayAll = () => {
         if (playlist.songs.length > 0) {
@@ -187,7 +148,7 @@ export function PlaylistView({ playlistId }: PlaylistViewProps) {
                     return (
                         <div
                             key={`${song.title}-${i}`}
-                            onTouchStart={() => handleTouchStart(song.songUrl)}
+                            onTouchStart={() => handleTouchStart(song.songUrl, isSelected)}
                         >
                             <SongItem
                                 song={song}
